@@ -26,9 +26,7 @@ let x = 1;
 ---
 
 (source_file
-  (statement
-    (expression_statement
-      (expression)))
+  (comment)
   (statement
     (variable_declaration_statement
       (identifier)
