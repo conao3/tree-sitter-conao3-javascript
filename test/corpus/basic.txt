@@ -294,48 +294,38 @@ Math.max(1, 2, 3);
     (expression_statement
       (expression
         (call_expression
-          (callee
-            (expression
-              (member_expression
-                (object
-                  (expression
-                    (identifier)))
-                (property
-                  (identifier)))))
-          (arguments
-            (expression
-              (string)))))))
+          callee: (expression
+            (member_expression
+              object: (expression
+                (identifier))
+              property: (identifier)))
+          arguments: (expression
+            (string))))))
   (statement
     (expression_statement
       (expression
         (call_expression
-          (callee
-            (expression
-              (identifier)))
-          (arguments
-            (expression
-              (number))
-            (expression
-              (number)))))))
+          callee: (expression
+            (identifier))
+          arguments: (expression
+            (number))
+          arguments: (expression
+            (number))))))
   (statement
     (expression_statement
       (expression
         (call_expression
-          (callee
-            (expression
-              (member_expression
-                (object
-                  (expression
-                    (identifier)))
-                (property
-                  (identifier)))))
-          (arguments
-            (expression
-              (number))
-            (expression
-              (number))
-            (expression
-              (number))))))))
+          callee: (expression
+            (member_expression
+              object: (expression
+                (identifier))
+              property: (identifier)))
+          arguments: (expression
+            (number))
+          arguments: (expression
+            (number))
+          arguments: (expression
+            (number)))))))
 
 ==================
 Member and index expressions
@@ -352,39 +342,29 @@ obj.method().prop;
     (expression_statement
       (expression
         (member_expression
-          (object
-            (expression
-              (identifier)))
-          (property
-            (identifier))))))
+          object: (expression
+            (identifier))
+          property: (identifier)))))
   (statement
     (expression_statement
       (expression
         (index_expression
-          (object
-            (expression
-              (identifier)))
-          (index
-            (expression
-              (number)))))))
+          object: (expression
+            (identifier))
+          index: (expression
+            (number))))))
   (statement
     (expression_statement
       (expression
         (member_expression
-          (object
-            (expression
-              (call_expression
-                (callee
-                  (expression
-                    (member_expression
-                      (object
-                        (expression
-                          (identifier)))
-                      (property
-                        (identifier)))))
-                (arguments))))
-          (property
-            (identifier)))))))
+          object: (expression
+            (call_expression
+              callee: (expression
+                (member_expression
+                  object: (expression
+                    (identifier))
+                  property: (identifier)))))
+          property: (identifier))))))
 
 ==================
 Binary expressions
@@ -402,60 +382,42 @@ c !== d;
     (expression_statement
       (expression
         (binary_expression
-          (left
-            (expression
-              (number)))
-          (operator)
-          (right
-            (expression
-              (binary_expression
-                (left
-                  (expression
-                    (number)))
-                (operator)
-                (right
-                  (expression
-                    (number))))))))))
+          left: (expression
+            (number))
+          right: (expression
+            (binary_expression
+              left: (expression
+                (number))
+              right: (expression
+                (number))))))))
   (statement
     (expression_statement
       (expression
         (binary_expression
-          (left
-            (expression
-              (binary_expression
-                (left
-                  (expression
-                    (identifier)))
-                (operator)
-                (right
-                  (expression
-                    (identifier))))))
-          (operator)
-          (right
-            (expression
-              (identifier)))))))
+          left: (expression
+            (binary_expression
+              left: (expression
+                (identifier))
+              right: (expression
+                (identifier))))
+          right: (expression
+            (identifier))))))
   (statement
     (expression_statement
       (expression
         (binary_expression
-          (left
-            (expression
-              (identifier)))
-          (operator)
-          (right
-            (expression
-              (identifier)))))))
+          left: (expression
+            (identifier))
+          right: (expression
+            (identifier))))))
   (statement
     (expression_statement
       (expression
         (binary_expression
-          (left
-            (expression
-              (identifier)))
-          (operator)
-          (right
-            (expression
-              (identifier))))))))
+          left: (expression
+            (identifier))
+          right: (expression
+            (identifier)))))))
 
 ==================
 Unary expressions
@@ -472,23 +434,17 @@ Unary expressions
     (expression_statement
       (expression
         (unary_expression
-          (operator)
-          (argument
-            (expression
-              (boolean)))))))
+          argument: (expression
+            (boolean))))))
   (statement
     (expression_statement
       (expression
         (unary_expression
-          (operator)
-          (argument
-            (expression
-              (number)))))))
+          argument: (expression
+            (number))))))
   (statement
     (expression_statement
       (expression
         (unary_expression
-          (operator)
-          (argument
-            (expression
-              (identifier))))))))
+          argument: (expression
+            (identifier)))))))

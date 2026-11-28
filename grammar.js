@@ -12,6 +12,18 @@ function sep(rule, separator) {
   return optional(sep1(rule, separator));
 }
 
+const PREC = {
+  assign: 1,
+  or: 2,
+  and: 3,
+  equality: 4,
+  relational: 5,
+  additive: 6,
+  multiplicative: 7,
+  unary: 8,
+  member: 9,
+};
+
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
@@ -21,23 +33,6 @@ module.exports = grammar({
   extras: $ => [
     /\s/,
     $.comment,
-  ],
-
-  precedences: $ => [
-    [
-      'member',
-      'new',
-      'call',
-      'unary',
-      'binary',
-      'primary',
-    ],
-    [
-      'statement',
-      'return',
-      'expression',
-      'declaration',
-    ]
   ],
 
   rules: {
@@ -83,10 +78,17 @@ module.exports = grammar({
       'class', $.identifier, $.block,
     )),
 
-    if_statement: $ => seq(
-      'if', '(', $.expression, ')', $.block,
-      optional(seq('else', $.block)),
+    if_statement: $ => prec.right(seq(
+      'if', '(', $.expression, ')', $._body,
+      optional(seq('else', $._body)),
+    )),
+
+    _body: $ => choice(
+      $.block,
+      alias($._single_statement_block, $.block),
     ),
+
+    _single_statement_block: $ => $.statement,
 
     for_statement: $ => seq(
       'for', '(', $.expression, ';', $.expression, ';', $.expression, ')', $.block,
@@ -115,31 +117,42 @@ module.exports = grammar({
       $.parenthesized_expression,
     ),
 
-    binary_expression: $ => prec.left(seq(
-      field('left', $.expression),
-      field('operator', choice('+', '-', '*', '/', '%', '==', '!=', '===', '!==', '>', '>=', '<', '<=', '&&', '||')),
-      field('right', $.expression),
-    )),
+    binary_expression: $ => {
+      const table = [
+        [prec.right, PREC.assign, '='],
+        [prec.left, PREC.or, '||'],
+        [prec.left, PREC.and, '&&'],
+        [prec.left, PREC.equality, choice('==', '!=', '===', '!==')],
+        [prec.left, PREC.relational, choice('>', '>=', '<', '<=')],
+        [prec.left, PREC.additive, choice('+', '-')],
+        [prec.left, PREC.multiplicative, choice('*', '/', '%')],
+      ];
+      return choice(...table.map(([assoc, precedence, operator]) => assoc(precedence, seq(
+        field('left', $.expression),
+        field('operator', operator),
+        field('right', $.expression),
+      ))));
+    },
 
-    unary_expression: $ => prec.right(seq(
+    unary_expression: $ => prec.right(PREC.unary, seq(
       field('operator', choice('!', '-', '+')),
       field('argument', $.expression),
     )),
 
-    call_expression: $ => prec.left(seq(
+    call_expression: $ => prec.left(PREC.member, seq(
       field('callee', $.expression),
       '(',
       field('arguments', sep($.expression, ',')),
       ')',
     )),
 
-    member_expression: $ => prec.left(seq(
+    member_expression: $ => prec.left(PREC.member, seq(
       field('object', $.expression),
       '.',
       field('property', $.identifier),
     )),
 
-    index_expression: $ => prec.left(seq(
+    index_expression: $ => prec.left(PREC.member, seq(
       field('object', $.expression),
       '[',
       field('index', $.expression),
@@ -160,10 +173,10 @@ module.exports = grammar({
     ),
 
     number: $ => {
-      const decimal = /[+-]?\d+(\.\d+)?([eE][+-]?\d+)?/
-      const hex = /[+-]?0[xX][0-9a-fA-F]+/
-      const octal = /[+-]?0[oO][0-7]+/
-      const binary = /[+-]?0[bB][01]+/
+      const decimal = /\d+(\.\d+)?([eE][+-]?\d+)?/
+      const hex = /0[xX][0-9a-fA-F]+/
+      const octal = /0[oO][0-7]+/
+      const binary = /0[bB][01]+/
       return token(choice(decimal, hex, octal, binary))
     },
     string: $ => /"[^"]*"/,
