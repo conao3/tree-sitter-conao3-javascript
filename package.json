@@ -1,14 +1,29 @@
 {
   "name": "tree-sitter-conao3-javascript",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "bindings/node",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "install": "node-gyp-build",
+    "test": "node --test bindings/node/*_test.js"
   },
   "author": "Naoya Yamashita <conao3@gmail.com>",
   "license": "Apache-2.0",
   "description": "",
   "devDependencies": {
+    "tree-sitter": "^0.25.0",
     "tree-sitter-cli": "^0.27.2"
+  },
+  "types": "bindings/node",
+  "dependencies": {
+    "node-addon-api": "^8.5.0",
+    "node-gyp-build": "^4.8.4"
+  },
+  "peerDependencies": {
+    "tree-sitter": "^0.25.0"
+  },
+  "peerDependenciesMeta": {
+    "tree-sitter": {
+      "optional": true
+    }
   }
 }

@@ -91,7 +91,10 @@ clean:
 test:
 	$(TS) test
 
-.PHONY: all install uninstall clean test
+check: test
+	npm test
+
+.PHONY: all install uninstall clean test check
 
 .PHONY: tree-sitter.generate
 tree-sitter.generate:

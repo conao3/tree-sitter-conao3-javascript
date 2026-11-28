@@ -73,21 +73,25 @@ fn main() {
 
 ### Prerequisites
 
-- Node.js (v14 or later)
-- tree-sitter CLI
+- Nix with flakes enabled. `nix develop` provides Node.js, Python, a C/C++ compiler, and the tree-sitter CLI.
 
 ### Building
 
 ```bash
-npm install
-npx tree-sitter generate
+nix develop
+tree-sitter generate
+npm ci
 ```
+
+`npm ci` builds the Node binding with node-gyp.
 
 ### Testing
 
 ```bash
-npx tree-sitter test
+make check
 ```
+
+`make check` runs the corpus tests (`tree-sitter test`) and the Node binding tests (`npm test`).
 
 ## License
 
