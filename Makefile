@@ -3,6 +3,7 @@ $(error Windows is not supported)
 endif
 
 LANGUAGE_NAME := tree-sitter-conao3_javascript
+DESCRIPTION := Conao3Javascript grammar for tree-sitter
 HOMEPAGE_URL := https://github.com/conao3/tree-sitter-conao3-javascript
 VERSION := 0.1.0
 

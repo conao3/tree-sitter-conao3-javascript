@@ -4,12 +4,8 @@
  * @license Apache-2.0
  */
 
-function sep1(rule, separator) {
-  return seq(rule, repeat(seq(separator, rule)));
-}
-
-function sep(rule, separator) {
-  return optional(sep1(rule, separator));
+function commaList(rule) {
+  return optional(seq(rule, repeat(seq(',', rule)), optional(',')));
 }
 
 const PREC = {
@@ -31,19 +27,24 @@ module.exports = grammar({
   name: "conao3_javascript",
 
   extras: $ => [
-    /\s/,
+    /[\s\u2028\u2029]/,
     $.comment,
+  ],
+
+  conflicts: $ => [
+    // A class method and a legacy call statement have the same prefix.
+    [$.method_definition, $.expression],
   ],
 
   rules: {
     source_file: $ => repeat($.statement),
 
     comment: $ => choice(
-      token(seq('//', /.*/)),
+      token(seq('//', /[^\r\n\u2028\u2029]*/)),
       token(seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/')),
     ),
 
-    identifier: $ => /[a-zA-Z_]\w*/,
+    identifier: $ => /[a-zA-Z_$][\w$]*/,
     block: $ => seq('{', repeat($.statement), '}'),
 
     statement: $ => prec.right(seq(
@@ -71,12 +72,22 @@ module.exports = grammar({
     )),
 
     function_declaration_statement: $ => prec.right(seq(
-      'function', $.identifier, '(', sep($.identifier, ','), ')', $.block,
+      'function', $.identifier, '(', commaList($.identifier), ')', $.block,
     )),
 
     class_declaration_statement: $ => prec.right(seq(
-      'class', $.identifier, $.block,
+      'class', $.identifier, alias($._class_block, $.block),
     )),
+
+    _class_block: $ => seq('{', repeat(choice($.method_definition, $.statement)), '}'),
+
+    method_definition: $ => seq(
+      field('name', $.identifier),
+      '(',
+      commaList(field('parameters', $.identifier)),
+      ')',
+      field('body', $.block),
+    ),
 
     if_statement: $ => prec.right(seq(
       'if', '(', $.expression, ')', $._body,
@@ -142,7 +153,7 @@ module.exports = grammar({
     call_expression: $ => prec.left(PREC.member, seq(
       field('callee', $.expression),
       '(',
-      field('arguments', sep($.expression, ',')),
+      field('arguments', commaList($.expression)),
       ')',
     )),
 
@@ -173,13 +184,21 @@ module.exports = grammar({
     ),
 
     number: $ => {
-      const decimal = /\d+(\.\d+)?([eE][+-]?\d+)?/
-      const hex = /0[xX][0-9a-fA-F]+/
-      const octal = /0[oO][0-7]+/
-      const binary = /0[bB][01]+/
-      return token(choice(decimal, hex, octal, binary))
+      const decimal = /(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/;
+      const hex = /0[xX][0-9a-fA-F]+/;
+      const octal = /0[oO][0-7]+/;
+      const binary = /0[bB][01]+/;
+      return token(choice(decimal, hex, octal, binary));
     },
-    string: $ => /"[^"]*"/,
+
+    string: $ => {
+      // Backslashes can escape a character or consume a line continuation.
+      const escape = /\\(?:\r\n|[\s\S])/;
+      return token(choice(
+        seq('"', repeat(choice(/[^"\\\r\n]+/, escape)), '"'),
+        seq("'", repeat(choice(/[^'\\\r\n]+/, escape)), "'"),
+      ));
+    },
     boolean: $ => choice('true', 'false'),
     null: $ => 'null',
   }

@@ -1,0 +1,211 @@
+==================
+Dollars in identifiers and fractional decimal forms
+==================
+
+const $price = .5;
+const total$ = 12.;
+const scaled = .25e+2;
+const unit = 1.e-2;
+1..toString();
+
+---
+
+(source_file
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (expression_statement
+      (expression
+        (call_expression
+          (expression
+            (member_expression
+              (expression
+                (number))
+              (identifier))))))))
+
+==================
+Single and double quotes, escapes and line continuations
+==================
+
+const label = 'it\'s "quoted"';
+const path = "a\\b";
+const quote = "say \"hello\"";
+const continued = 'first\
+second';
+call('');
+
+---
+
+(source_file
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (string))))
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (string))))
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (string))))
+  (statement
+    (variable_declaration_statement
+      (identifier)
+      (expression
+        (string))))
+  (statement
+    (expression_statement
+      (expression
+        (call_expression
+          (expression
+            (identifier))
+          (expression
+            (string)))))))
+
+==================
+Raw newlines cannot continue single-quoted strings
+:error
+==================
+
+const text = 'first
+second';
+
+---
+
+(source_file)
+
+==================
+Raw newlines cannot continue double-quoted strings
+:error
+==================
+
+const text = "first
+second";
+
+---
+
+(source_file)
+
+==================
+Trailing commas in functions and calls
+==================
+
+function add(a, b,) { return a + b; }
+add(1, 2,);
+add();
+add(1,);
+
+---
+
+(source_file
+  (statement
+    (function_declaration_statement
+      (identifier)
+      (identifier)
+      (identifier)
+      (block
+        (statement
+          (return_statement
+            (expression
+              (binary_expression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier)))))))))
+  (statement
+    (expression_statement
+      (expression
+        (call_expression
+          (expression
+            (identifier))
+          (expression
+            (number))
+          (expression
+            (number))))))
+  (statement
+    (expression_statement
+      (expression
+        (call_expression
+          (expression
+            (identifier))))))
+  (statement
+    (expression_statement
+      (expression
+        (call_expression
+          (expression
+            (identifier))
+          (expression
+            (number)))))))
+
+==================
+Class methods retain the class block and coexist with legacy statements
+==================
+
+class Cart {
+  fallback();
+  function legacy() { return 0; }
+  total(base, tax,) { return add(base, tax,); }
+  empty() {}
+}
+
+---
+
+(source_file
+  (statement
+    (class_declaration_statement
+      (identifier)
+      (block
+        (statement
+          (expression_statement
+            (expression
+              (call_expression
+                (expression
+                  (identifier))))))
+        (statement
+          (function_declaration_statement
+            (identifier)
+            (block
+              (statement
+                (return_statement
+                  (expression
+                    (number)))))))
+        (method_definition
+          (identifier)
+          (identifier)
+          (identifier)
+          (block
+            (statement
+              (return_statement
+                (expression
+                  (call_expression
+                    (expression
+                      (identifier))
+                    (expression
+                      (identifier))
+                    (expression
+                      (identifier))))))))
+        (method_definition
+          (identifier)
+          (block))))))

@@ -4,21 +4,22 @@
 <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#development">Development</a> | <a href="#license">License</a></p>
 <h1>tree-sitter-conao3-javascript</h1>
 
-A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for JavaScript.
+A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for a subset of JavaScript.
 
 ## Overview
 
-This package provides a tree-sitter parser for JavaScript, enabling fast and accurate syntax highlighting, code folding, and structural analysis for editors and tools that support tree-sitter.
+This package provides a tree-sitter parser for JavaScript, enabling incremental parsing and structural analysis for editors and other tools. It isn't a full ECMAScript parser or syntax validator.
 
 ## Features
 
 - Parses JavaScript source code into a concrete syntax tree
 - Supports common JavaScript constructs including:
   - Variable declarations (`var`, `let`, `const`)
-  - Function and class declarations
+  - Function and class declarations, including ordinary class methods
+  - Trailing commas in calls and parameter lists
   - Control flow statements (`if`, `for`, `while`, `return`, `break`, `continue`)
   - Expressions (binary, unary, call, member access, indexing)
-  - Literals (numbers, strings, booleans, null)
+  - Literals (numbers, single- and double-quoted strings, booleans, null)
   - Comments (single-line and multi-line)
 
 ## Installation
@@ -26,7 +27,7 @@ This package provides a tree-sitter parser for JavaScript, enabling fast and acc
 ### Node.js
 
 ```bash
-npm install tree-sitter-conao3-javascript
+npm install tree-sitter tree-sitter-conao3-javascript
 ```
 
 ### Rust
@@ -35,7 +36,8 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-tree-sitter-conao3-javascript = "1.0.0"
+tree-sitter = "0.27"
+tree-sitter-conao3-javascript = "0.1"
 ```
 
 ## Usage
@@ -49,11 +51,15 @@ const JavaScript = require('tree-sitter-conao3-javascript');
 const parser = new Parser();
 parser.setLanguage(JavaScript);
 
-const sourceCode = 'const x = 42;';
+const sourceCode = 'class Cart { total(base, tax,) { return base + tax; } }';
 const tree = parser.parse(sourceCode);
 
 console.log(tree.rootNode.toString());
 ```
+
+A class body still appears as a `block` node. Each ordinary class method is a
+`method_definition` child with `name`, `parameters` (when present), and `body`
+fields.
 
 ### Rust
 
@@ -87,7 +93,20 @@ tree-sitter generate
 npm ci
 ```
 
-`npm ci` builds the Node binding with node-gyp.
+`npm ci` builds the Node binding with node-gyp. When you change `grammar.js`,
+run `tree-sitter generate` and commit the updated files in `src/`.
+
+For a native C library build without Node.js or the Tree-sitter CLI, run:
+
+```bash
+cmake -S . -B build/cmake
+cmake --build build/cmake
+```
+
+CMake compiles the checked-in parser by default. To generate a different ABI,
+set `TREE_SITTER_ABI_VERSION` to the desired version when configuring and put a
+compatible Tree-sitter CLI on your PATH. Generated files stay in the build
+directory.
 
 ### Testing
 
