@@ -5,7 +5,7 @@
       "camelcase": "Conao3Javascript",
       "scope": "source.conao3_javascript",
       "file-types": [
-        ".js"
+        "js"
       ],
       "injection-regex": "^conao3_javascript$"
     }

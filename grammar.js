@@ -47,28 +47,34 @@ module.exports = grammar({
     identifier: $ => /[a-zA-Z_$][\w$]*/,
     block: $ => seq('{', repeat($.statement), '}'),
 
-    statement: $ => prec.right(seq(
-      choice(
-        $.expression_statement,
-        $.variable_declaration_statement,
-        $.function_declaration_statement,
-        $.class_declaration_statement,
-        $.if_statement,
-        $.for_statement,
-        $.while_statement,
-        $.return_statement,
-        $.break_statement,
-        $.continue_statement,
-      ),
-      optional(';'),
-    )),
+    statement: $ => choice(
+      $.empty_statement,
+      prec.right(seq(
+        choice(
+          $.expression_statement,
+          $.variable_declaration_statement,
+          $.function_declaration_statement,
+          $.class_declaration_statement,
+          $.if_statement,
+          $.for_statement,
+          $.while_statement,
+          $.return_statement,
+          $.break_statement,
+          $.continue_statement,
+        ),
+        optional(';'),
+      )),
+    ),
+
+    empty_statement: $ => ';',
 
     expression_statement: $ => $._expression_end,
 
     _expression_end: $ => prec.right($.expression),
 
-    variable_declaration_statement: $ => prec.right(seq(
-      choice('var', 'let', 'const'), $.identifier, '=', $.expression,
+    variable_declaration_statement: $ => prec.right(choice(
+      seq(choice('var', 'let'), $.identifier, optional(seq('=', $.expression))),
+      seq('const', $.identifier, '=', $.expression),
     )),
 
     function_declaration_statement: $ => prec.right(seq(
@@ -101,13 +107,17 @@ module.exports = grammar({
 
     _single_statement_block: $ => $.statement,
 
-    for_statement: $ => seq(
-      'for', '(', $.expression, ';', $.expression, ';', $.expression, ')', $.block,
-    ),
+    for_statement: $ => prec.right(seq(
+      'for', '(',
+      optional(field('initializer', choice($.expression, $.variable_declaration_statement))), ';',
+      optional(field('condition', $.expression)), ';',
+      optional(field('increment', $.expression)), ')',
+      field('body', $._body),
+    )),
 
-    while_statement: $ => seq(
-      'while', '(', $.expression, ')', $.block,
-    ),
+    while_statement: $ => prec.right(seq(
+      'while', '(', $.expression, ')', $._body,
+    )),
 
     return_statement: $ => prec.right(seq(
       'return',

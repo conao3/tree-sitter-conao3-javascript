@@ -1,0 +1,188 @@
+==================
+Declarations without an initializer
+==================
+
+let x;
+var y
+
+---
+
+(source_file
+  (statement
+    (variable_declaration_statement
+      (identifier)))
+  (statement
+    (variable_declaration_statement
+      (identifier))))
+
+==================
+Single-statement loop bodies
+==================
+
+while (a) b;
+for (i = 0; a; b) c;
+if (a) while (b) c; else d;
+
+---
+
+(source_file
+  (statement
+    (while_statement
+      (expression
+        (identifier))
+      (block
+        (statement
+          (expression_statement
+            (expression
+              (identifier)))))))
+  (statement
+    (for_statement
+      (expression
+        (binary_expression
+          (expression
+            (identifier))
+          (expression
+            (number))))
+      (expression
+        (identifier))
+      (expression
+        (identifier))
+      (block
+        (statement
+          (expression_statement
+            (expression
+              (identifier)))))))
+  (statement
+    (if_statement
+      (expression
+        (identifier))
+      (block
+        (statement
+          (while_statement
+            (expression
+              (identifier))
+            (block
+              (statement
+                (expression_statement
+                  (expression
+                    (identifier))))))))
+      (block
+        (statement
+          (expression_statement
+            (expression
+              (identifier))))))))
+
+==================
+For loops with a declaration initializer
+==================
+
+for (let i = 0; i < n; i = i + 1) {}
+for (var j; j;) {}
+
+---
+
+(source_file
+  (statement
+    (for_statement
+      (variable_declaration_statement
+        (identifier)
+        (expression
+          (number)))
+      (expression
+        (binary_expression
+          (expression
+            (identifier))
+          (expression
+            (identifier))))
+      (expression
+        (binary_expression
+          (expression
+            (identifier))
+          (expression
+            (binary_expression
+              (expression
+                (identifier))
+              (expression
+                (number))))))
+      (block)))
+  (statement
+    (for_statement
+      (variable_declaration_statement
+        (identifier))
+      (expression
+        (identifier))
+      (block))))
+
+==================
+For loops with omitted clauses
+==================
+
+for (;;) { break; }
+for (; a; b) {}
+
+---
+
+(source_file
+  (statement
+    (for_statement
+      (block
+        (statement
+          (break_statement)))))
+  (statement
+    (for_statement
+      (expression
+        (identifier))
+      (expression
+        (identifier))
+      (block))))
+
+==================
+Empty statements
+==================
+
+;
+a;;
+while (a);
+
+---
+
+(source_file
+  (statement
+    (empty_statement))
+  (statement
+    (expression_statement
+      (expression
+        (identifier))))
+  (statement
+    (empty_statement))
+  (statement
+    (while_statement
+      (expression
+        (identifier))
+      (block
+        (statement
+          (empty_statement))))))
+
+==================
+Semicolons between class members
+==================
+
+class A { m() {}; ; n() {} }
+
+---
+
+(source_file
+  (statement
+    (class_declaration_statement
+      (identifier)
+      (block
+        (method_definition
+          (identifier)
+          (block))
+        (statement
+          (empty_statement))
+        (statement
+          (empty_statement))
+        (method_definition
+          (identifier)
+          (block))))))

@@ -22,8 +22,12 @@
         {
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
+              cargo
+              cmake
+              go
               nodejs_26
               python3
+              rustc
               tree-sitter
             ];
           };

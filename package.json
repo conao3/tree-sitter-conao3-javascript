@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-conao3-javascript",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "main": "bindings/node",
   "scripts": {
     "install": "node-gyp-build",
@@ -8,7 +8,20 @@
   },
   "author": "Naoya Yamashita <conao3@gmail.com>",
   "license": "Apache-2.0",
-  "description": "",
+  "description": "Conao3Javascript grammar for tree-sitter",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conao3/tree-sitter-conao3-javascript.git"
+  },
+  "files": [
+    "binding.gyp",
+    "bindings/node/*",
+    "!bindings/node/*_test.js",
+    "grammar.js",
+    "prebuilds/**",
+    "src/**",
+    "tree-sitter.json"
+  ],
   "devDependencies": {
     "tree-sitter": "^0.25.1",
     "tree-sitter-cli": "^0.27.3"

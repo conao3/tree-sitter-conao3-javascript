@@ -95,7 +95,34 @@ test:
 check: test
 	npm test
 
+check-generated:
+	$(TS) generate
+	git diff --exit-code -- $(SRC_DIR)
+
+check-rust:
+	cargo test --locked
+
+check-go:
+	go vet ./bindings/go
+	go test ./bindings/go
+
+check-c:
+	cmake -S . -B build/cmake
+	env -u MAKEFLAGS cmake --build build/cmake
+
+# Builds the wheel from the sdist, so files missing from the sdist fail here.
+PYTHON_VENV := build/python-venv
+check-python:
+	python3 -m venv --clear $(PYTHON_VENV)
+	$(PYTHON_VENV)/bin/pip install --quiet build
+	$(PYTHON_VENV)/bin/python -m build --outdir $(PYTHON_VENV)/dist
+	$(PYTHON_VENV)/bin/pip install --quiet "$$(echo $(PYTHON_VENV)/dist/*.whl)[core]"
+	$(PYTHON_VENV)/bin/python -m unittest discover -s bindings/python/tests
+
+check-bindings: check-rust check-go check-c check-python
+
 .PHONY: all install uninstall clean test check
+.PHONY: check-generated check-rust check-go check-c check-python check-bindings
 
 .PHONY: tree-sitter.generate
 tree-sitter.generate:

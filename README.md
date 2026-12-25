@@ -14,20 +14,24 @@ This package provides a tree-sitter parser for JavaScript, enabling incremental 
 
 - Parses JavaScript source code into a concrete syntax tree
 - Supports common JavaScript constructs including:
-  - Variable declarations (`var`, `let`, `const`)
+  - Single-variable declarations (`var`, `let`, `const`), with an optional initializer for `var` and `let`
   - Function and class declarations, including ordinary class methods
   - Trailing commas in calls and parameter lists
-  - Control flow statements (`if`, `for`, `while`, `return`, `break`, `continue`)
+  - Control flow statements (`if`, `for`, `while`, `return`, `break`, `continue`), with block or single-statement bodies
+  - `for` loops with optional clauses and a declaration or expression initializer
+  - Empty statements
   - Expressions (binary, unary, call, member access, indexing)
   - Literals (numbers, single- and double-quoted strings, booleans, null)
   - Comments (single-line and multi-line)
 
 ## Installation
 
+Install the bindings from this repository.
+
 ### Node.js
 
 ```bash
-npm install tree-sitter tree-sitter-conao3-javascript
+npm install tree-sitter@0.25 github:conao3/tree-sitter-conao3-javascript
 ```
 
 ### Rust
@@ -37,7 +41,7 @@ Add to your `Cargo.toml`:
 ```toml
 [dependencies]
 tree-sitter = "0.27"
-tree-sitter-conao3-javascript = "0.1"
+tree-sitter-conao3-javascript = { git = "https://github.com/conao3/tree-sitter-conao3-javascript" }
 ```
 
 ## Usage
@@ -61,6 +65,9 @@ A class body still appears as a `block` node. Each ordinary class method is a
 `method_definition` child with `name`, `parameters` (when present), and `body`
 fields.
 
+A `for_statement` labels its clauses with the `initializer`, `condition`, and
+`increment` fields, each present only when written, and its body with `body`.
+
 ### Rust
 
 ```rust
@@ -83,7 +90,7 @@ fn main() {
 
 ### Prerequisites
 
-- Nix with flakes enabled. `nix develop` provides Node.js, Python, a C/C++ compiler, and the tree-sitter CLI.
+- Nix with flakes enabled. `nix develop` provides Node.js, Python, Rust, Go, CMake, a C/C++ compiler, and the tree-sitter CLI.
 
 ### Building
 
@@ -115,6 +122,15 @@ make check
 ```
 
 `make check` runs the corpus tests (`tree-sitter test`) and the Node binding tests (`npm test`).
+
+```bash
+make check-generated
+make check-bindings
+```
+
+`make check-generated` regenerates the parser and fails if `src/` differs from
+the committed files. `make check-bindings` builds and tests the Rust, Go, and
+Python bindings and builds the C library with CMake.
 
 ## License
 

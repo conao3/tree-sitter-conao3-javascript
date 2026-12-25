@@ -70,3 +70,38 @@ test("a trailing comma needs a list item and a string continuation needs a backs
     assert.equal(parse(source).hasError, true, JSON.stringify(source));
   }
 });
+
+test("a const declaration needs an initializer", () => {
+  assert.equal(parse("let x; var y;").hasError, false);
+  assert.equal(parse("const x;").hasError, true);
+});
+
+test("an else clause after a nested loop belongs to the nearest if", () => {
+  const root = parse("if (a) while (b) if (c) d; else e;");
+  assert.equal(root.hasError, false);
+  const [outer, inner] = root.descendantsOfType("if_statement");
+  assert.equal(outer.childCount, 5);
+  assert.equal(inner.childCount, 7);
+});
+
+test("package metadata agrees with the grammar metadata", () => {
+  const grammar = require("../../tree-sitter.json");
+  assert.equal(require("../../package.json").version, grammar.metadata.version);
+  assert.deepEqual(grammar.grammars[0]["file-types"], ["js"]);
+});
+
+test("for clause fields identify which clauses are present", () => {
+  const fields = ["initializer", "condition", "increment"];
+  for (const [source, expected] of [
+    ["for (a; b;) {}", ["a", "b", undefined]],
+    ["for (; a; b) x;", [undefined, "a", "b"]],
+    ["for (let i = 0;; i = i + 1) {}", ["let i = 0", undefined, "i = i + 1"]],
+    ["for (;;) {}", [undefined, undefined, undefined]],
+  ]) {
+    const root = parse(source);
+    assert.equal(root.hasError, false, source);
+    const [loop] = root.descendantsOfType("for_statement");
+    assert.deepEqual(fields.map(name => loop.childForFieldName(name)?.text), expected, source);
+    assert.equal(loop.childForFieldName("body").type, "block");
+  }
+});
