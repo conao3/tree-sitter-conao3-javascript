@@ -58,6 +58,16 @@ test("line comments end at each JavaScript line terminator", () => {
   }
 });
 
+test("every ECMAScript whitespace character separates tokens", () => {
+  const spaces = "\t\v\f \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000\ufeff";
+  for (const space of spaces) {
+    const root = parse("let" + space + "x" + space + "=" + space + "1;");
+    const label = "U+" + space.charCodeAt(0).toString(16).padStart(4, "0");
+    assert.equal(root.hasError, false, label);
+    assert.deepEqual(texts(root, "identifier"), ["x"], label);
+  }
+});
+
 test("a trailing comma needs a list item and a string continuation needs a backslash", () => {
   for (const source of [
     "f(,);",
